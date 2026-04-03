@@ -1,0 +1,21 @@
+schema: spec-driven
+
+# Project context (optional)
+# This is shown to AI when creating artifacts.
+# Add your tech stack, conventions, style guides, domain knowledge, etc.
+# Example:
+context: |
+  Tech stack: TypeScript, Lit, Web Components, Vite, ESLint
+  Use conventional commits, start with "feat:", "fix:", "docs:", etc, and follow the Angular commit message format, do not include body or footer.
+  Before committing, run "pnpm lint" to check for linting errors and fix them.
+  Domain: tailscale, headscale
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always include a "Non-goals" section
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
