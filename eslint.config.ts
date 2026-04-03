@@ -10,6 +10,6 @@ export default [...defineConfig({
 }, {
   rules: {
     '@typescript-eslint/explicit-function-return-type': 'warn',
-    '@typescript-eslint/unbound-method': 'warn'
+    '@typescript-eslint/unbound-method': 'off'
   }
 }]

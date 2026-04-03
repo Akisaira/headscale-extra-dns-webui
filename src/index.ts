@@ -1,2 +1,2 @@
-export { MainElement } from './components/main'
+export { MainView } from './components/main-view'
 
