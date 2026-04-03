@@ -30,16 +30,3 @@ export async function testWebDAV (url: string): Promise<boolean> {
     return false
   }
 }
-
-export async function testHeadscale (url: string, key: string): Promise<boolean> {
-  try {
-    const response = await fetch(`${url}/api/v1/node`, {
-      headers: {
-        Authorization: `Bearer ${key}`
-      }
-    })
-    return response.ok
-  } catch {
-    return false
-  }
-}
