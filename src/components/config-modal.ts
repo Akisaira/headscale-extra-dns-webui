@@ -1,9 +1,9 @@
-import { LitElement, html, css } from 'lit'
 import type { TemplateResult } from 'lit'
+import { LitElement, css, html } from 'lit'
 import { customElement, property, state } from 'lit/decorators.js'
 
+import { testHeadscale, testWebDAV } from '../utils/api'
 import { getConfig, setConfig } from '../utils/config'
-import { testWebDAV, testHeadscale } from '../utils/api'
 import './modal-element'
 
 @customElement('config-modal')
@@ -19,18 +19,26 @@ export class ConfigModal extends LitElement {
   @state() private _headscaleStatus: 'idle' | 'testing' | 'success' | 'error' = 'idle'
 
   static styles = css`
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
     .form-group {
-      margin-bottom: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
     }
 
     label {
       display: block;
-      margin-bottom: 0.5rem;
       font-weight: 500;
     }
 
     .input-row {
       display: flex;
+      flex-grow: 1;
       gap: 0.5rem;
       align-items: center;
     }
@@ -41,11 +49,6 @@ export class ConfigModal extends LitElement {
       border: 1px solid #ccc;
       border-radius: 4px;
       box-sizing: border-box;
-    }
-
-    /* Regular inputs without buttons should take full width of the input row area */
-    .full-width {
-      width: 100%;
     }
 
     button {
@@ -142,7 +145,8 @@ export class ConfigModal extends LitElement {
 
   render (): TemplateResult {
     return html`
-      <modal-element title="Configuration" .open=${this.open} @close=${this._close}>
+      <modal-element .open=${this.open} @close=${this._close}>
+        <div slot="title">Configuration</div>
         <div class="form">
           <div class="form-group">
             <label>WebDAV Endpoint</label>

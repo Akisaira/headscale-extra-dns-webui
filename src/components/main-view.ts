@@ -3,16 +3,19 @@ import type { TemplateResult } from 'lit'
 import { customElement, state } from 'lit/decorators.js'
 
 import type { DNSRecordObject } from '../types'
-import { getDNSRecords } from '../utils/api'
+import { getDNSRecords, putDNSRecords } from '../utils/api'
 import { getWebDavEndpoint } from '../utils/config'
 import './config-modal'
 import './dns-table'
+import './record-modal'
 
 @customElement('main-view')
 export class MainView extends LitElement {
   @state() private _records: DNSRecordObject[] = []
   @state() private _searchQuery = ''
   @state() private _configOpen = false
+  @state() private _recordModalOpen = false
+  @state() private _editingRecord: DNSRecordObject | null = null
   @state() private _loading = false
   @state() private _error = ''
 
@@ -129,6 +132,26 @@ export class MainView extends LitElement {
     }
   }
 
+  private async _saveData (newRecords: DNSRecordObject[]): Promise<void> {
+    const endpoint = getWebDavEndpoint()
+    if (endpoint === '') return
+
+    this._loading = true
+    try {
+      await putDNSRecords(endpoint, newRecords)
+      this._records = newRecords
+      this._error = ''
+    } catch (e: unknown) {
+      if (e instanceof Error) {
+        this._error = `Failed to save: ${e.message}`
+      } else {
+        this._error = 'Failed to save data'
+      }
+    } finally {
+      this._loading = false
+    }
+  }
+
   private _onSearch (e: Event): void {
     this._searchQuery = (e.target as HTMLInputElement).value.toLowerCase()
   }
@@ -138,8 +161,36 @@ export class MainView extends LitElement {
   }
 
   private _onAddRecord (): void {
-    // To be implemented in next change
-    alert('Add Record functionality coming soon!')
+    this._editingRecord = null
+    this._recordModalOpen = true
+  }
+
+  private _onEditRecord (e: CustomEvent): void {
+    this._editingRecord = e.detail
+    this._recordModalOpen = true
+  }
+
+  private _onDeleteRecord (e: CustomEvent): void {
+    const record = e.detail as DNSRecordObject
+    if (confirm(`Are you sure you want to delete ${record.name} (${record.type})?`)) {
+      const newRecords = this._records.filter((r) => r !== record)
+      void this._saveData(newRecords)
+    }
+  }
+
+  private _onSaveRecord (e: CustomEvent): void {
+    const { record, original } = e.detail as { record: DNSRecordObject, original: DNSRecordObject | null }
+    let newRecords: DNSRecordObject[]
+
+    if (original !== null) {
+      // Edit mode
+      newRecords = this._records.map((r) => (r === original ? record : r))
+    } else {
+      // Add mode
+      newRecords = [...this._records, record]
+    }
+
+    void this._saveData(newRecords)
   }
 
   private _openConfig (): void {
@@ -188,10 +239,14 @@ export class MainView extends LitElement {
 
       ${this._loading
         ? html`
-          <div class="loader">Loading DNS records...</div>
+          <div class="loader">Processing...</div>
         `
         : html`
-          <dns-table .records=${filteredRecords}></dns-table>
+          <dns-table 
+            .records=${filteredRecords}
+            @edit-record=${this._onEditRecord}
+            @delete-record=${this._onDeleteRecord}
+          ></dns-table>
         `}
 
       <config-modal 
@@ -199,6 +254,13 @@ export class MainView extends LitElement {
         @close=${this._closeConfig}
         @config-saved=${this._onConfigSaved}
       ></config-modal>
+
+      <record-modal
+        .open=${this._recordModalOpen}
+        .record=${this._editingRecord}
+        @close=${() => { this._recordModalOpen = false }}
+        @save-record=${this._onSaveRecord}
+      ></record-modal>
     `
   }
 }

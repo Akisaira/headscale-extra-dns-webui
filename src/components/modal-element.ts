@@ -1,11 +1,10 @@
-import { LitElement, html, css } from 'lit'
 import type { TemplateResult } from 'lit'
+import { LitElement, css, html } from 'lit'
 import { customElement, property } from 'lit/decorators.js'
 
 @customElement('modal-element')
 export class ModalElement extends LitElement {
   @property({ type: Boolean }) open = false
-  @property({ type: String }) title = ''
 
   static styles = css`
     .backdrop {
@@ -94,7 +93,7 @@ export class ModalElement extends LitElement {
       <div class="backdrop ${this.open ? 'open' : ''}" @click=${this._onBackdropClick}>
         <div class="modal">
           <div class="header">
-            <h2>${this.title}</h2>
+            <h2><slot name="title"></slot></h2>
             <button class="close-btn" @click=${this._close}>&times;</button>
           </div>
           <div class="content">
